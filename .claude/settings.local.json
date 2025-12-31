@@ -3,7 +3,13 @@
     "allow": [
       "Bash(pip install:*)",
       "Bash(python -m pip install:*)",
-      "Bash(py -m pip install:*)"
+      "Bash(py -m pip install:*)",
+      "Bash(dir:*)",
+      "Bash(python:*)",
+      "Bash(py:*)",
+      "Bash(.venvScriptspython.exe src/main.py яблуко)",
+      "Bash(d:projectsai.venvScriptspython.exe d:projectsaisrcmain.py яблуко)",
+      "Bash(.venv/Scripts/python.exe:*)"
     ]
   }
 }
