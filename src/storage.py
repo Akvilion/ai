@@ -3,7 +3,8 @@ import importlib
 import sys
 
 
-GENERATED_FILE = "d:\\projects\\ai\\src\\generated_objects.py"
+# Використовуємо відносний шлях від поточного файлу
+GENERATED_FILE = os.path.join(os.path.dirname(__file__), "generated_objects.py")
 
 
 def object_exists(object_name: str) -> bool:
