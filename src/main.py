@@ -87,23 +87,14 @@ def main():
         print(f"[ERROR] Помилка генерації: {e}")
         return
 
-    # Створення коду класу
-    print(f"[*] Створення dataclass...")
-    try:
-        class_code = create_class_code(english_name, object_name, characteristics)
-        class_name = f"{english_name}Object"
-        print(f"[OK] Створено клас: {class_name}\n")
-    except Exception as e:
-        print(f"[ERROR] Помилка створення класу: {e}")
-        return
-
-    # Збереження
-    print(f"[*] Збереження у файл...")
-    if save_object_class(english_name, object_name, class_code):
+    # Збереження в базу даних
+    print(f"[*] Збереження у базу даних...")
+    class_name = f"{english_name}Object"
+    if save_object_class(english_name, object_name, characteristics):
         print(f"\n{'='*60}")
         print(f"[SUCCESS] УСПІШНО!")
         print(f"  Об'єкт '{object_name}' збережено як {class_name}")
-        print(f"  Файл: src/generated_objects.py")
+        print(f"  База даних: objects.db")
         print(f"{'='*60}")
     else:
         print(f"[ERROR] Не вдалося зберегти об'єкт")

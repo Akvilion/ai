@@ -1,62 +1,53 @@
-# Цей файл містить автоматично згенеровані dataclass'и для об'єктів
-# Генерується автоматично через CLI утиліту
+"""
+Цей файл динамічно завантажує об'єкти з бази даних SQLite.
+Об'єкти зберігаються в базі даних та створюються при імпорті модуля.
+"""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, make_dataclass
 from src.models import BaseObject
+from src.database import get_all_objects
 
 
-@dataclass
-class AppleObject(BaseObject):
-    """Автоматично згенерований клас для 'яблуко'"""
-    колір: str = "зеленувато-червоний або жовтий"
-    розмір: str = "середній (приблизно 7-10 см в діаметрі)"
-    вага: str = "приблизно 150-200 грамів"
-    форма: str = "кругла або овальна"
-    текстура: str = "гладка, з восковим покриттям"
+def _load_objects_from_db():
+    """
+    Завантажує всі об'єкти з бази даних та створює їх як глобальні змінні
+    """
+    objects = get_all_objects()
+
+    for obj_data in objects:
+        try:
+            # Створюємо поля для dataclass
+            fields = [
+                (key, str, value)
+                for key, value in obj_data['characteristics'].items()
+            ]
+
+            # Динамічно створюємо клас
+            cls = make_dataclass(
+                obj_data['class_name'],
+                fields,
+                bases=(BaseObject,),
+                namespace={
+                    '__doc__': f"Автоматично згенерований клас для '{obj_data['name']}'"
+                }
+            )
+
+            # Створюємо екземпляр об'єкта
+            instance = cls(
+                name=obj_data['name'],
+                світ=obj_data['світ'],
+                абстракція=obj_data['абстракція'],
+                фізичний=obj_data['фізичний'],
+                **obj_data['characteristics']
+            )
+
+            # Додаємо клас та екземпляр в глобальний простір імен
+            globals()[obj_data['class_name']] = cls
+            globals()[obj_data['name']] = instance
+
+        except Exception as e:
+            print(f"Помилка при завантаженні об'єкта '{obj_data['name']}': {e}")
 
 
-# Екземпляр об'єкта
-яблуко = AppleObject(
-    name="яблуко",
-    світ="матеріальний",
-    абстракція="конкретний об'єкт",
-    фізичний="так"
-)
-
-
-@dataclass
-class PearObject(BaseObject):
-    """Автоматично згенерований клас для 'груша'"""
-    колір: str = "зелений або жовтий"
-    форма: str = "округла"
-    вага: str = "середня (150-300 г)"
-    використання: str = "споживання в їжу"
-    асоціації: str = "здоров'я, натхнення"
-
-
-# Екземпляр об'єкта
-груша = PearObject(
-    name="груша",
-    світ="матеріальний",
-    абстракція="конкретний об'єкт",
-    фізичний="так"
-)
-
-
-@dataclass
-class CucumberObject(BaseObject):
-    """Автоматично згенерований клас для 'огірок'"""
-    колір: str = "зеленуватий"
-    розмір: str = "середній (близько 15-25 см)"
-    вага: str = "легкий (близько 100-200 г)"
-    форма: str = "циліндрична"
-    призначення: str = "використовується в їжі, салатах та консервуванні"
-
-
-# Екземпляр об'єкта
-огірок = CucumberObject(
-    name="огірок",
-    світ="матеріальний",
-    абстракція="конкретний об'єкт",
-    фізичний="так"
-)
+# Завантажуємо всі об'єкти при імпорті модуля
+_load_objects_from_db()
